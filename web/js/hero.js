@@ -165,3 +165,14 @@ async function start(cv) {
   new MutationObserver(() => { if (!raf) requestAnimationFrame(frame); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   kick();
 }
+
+// ------------------------------------------------------------------ phone menu (same as the portfolio)
+{
+  const hdr = document.querySelector('header.top'), btn = document.getElementById('menu-btn');
+  const set = (open) => { hdr.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
+  btn.addEventListener('click', () => set(!hdr.classList.contains('open')));
+  document.querySelectorAll('#site-nav a').forEach((a) => a.addEventListener('click', () => set(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  matchMedia('(min-width: 721px)').addEventListener?.('change', (e) => { if (e.matches) set(false); });
+}
+

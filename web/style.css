@@ -212,7 +212,6 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
   .figs { grid-template-columns: minmax(0, 1fr); }
   .hl-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 720px) { header nav li.opt { display: none; } }
 @media (max-width: 560px) {
   .intro { padding-block: 44px; }
   .lead { font-size: 17px; }
@@ -233,3 +232,18 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
   .cell.diag { font-size: 7.5px; letter-spacing: -.02em; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* phones: the section links move into a menu under the header, as on the portfolio */
+.menu-btn { display: none; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; transition: background-color .2s ease; }
+.menu-btn:hover { background: var(--accent-soft); }
+.menu-btn:active { transform: translateY(1px); }
+.menu-btn:focus-visible { outline: 2px solid var(--accent-2, var(--accent)); outline-offset: 2px; }
+.menu-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+@media (max-width: 720px) {
+  .menu-btn { display: inline-grid; }
+  header nav { position: absolute; left: 0; right: 0; top: calc(100% + 8px); display: none; border: 1px solid var(--line); border-radius: 16px; padding: 8px; background: var(--bg); box-shadow: 0 14px 30px -14px rgba(0,0,0,.35); }
+  header.top.open nav { display: block; }
+  header nav ul { flex-direction: column; align-items: stretch; gap: 2px; }
+  header nav li.opt { display: list-item; }
+  header nav a { display: block; padding: 12px 14px; font-size: 16px; }
+}
