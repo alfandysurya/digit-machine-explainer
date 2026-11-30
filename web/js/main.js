@@ -44,7 +44,7 @@ pad.addEventListener('pointermove', (e) => { if (drawing) { strokes.at(-1).push(
 const end = () => { if (drawing) { drawing = false; liveGuess(); } };
 pad.addEventListener('pointerup', end);
 pad.addEventListener('pointercancel', end);
-$('#clear').addEventListener('click', () => { strokes = []; redrawPad(); $('#live').textContent = 'Draw a digit from 0 to 9'; });
+$('#clear').addEventListener('click', () => { strokes = []; redrawPad(); $('#live').textContent = 'Draw a digit from 0 to 9.'; });
 $('#explain').addEventListener('click', () => explain());
 
 // test-set samples are already MNIST-formatted, so feed their exact pixels;
@@ -58,7 +58,7 @@ function liveGuess() {
   const prep = prepare();
   if (!prep) return;
   const a = net.forward(prep.pixels);
-  $('#live').innerHTML = `Quick guess: <b>${net.labels[a.top]}</b> (${(a.probs[a.top] * 100).toFixed(0)}%). Press <b>Explain</b> to see why.`;
+  $('#live').innerHTML = `First guess: <b>${net.labels[a.top]}</b>, ${(a.probs[a.top] * 100).toFixed(0)}% sure. Press Explain to see how it got there.`;
 }
 
 // example buttons: real handwritten test-set digits the model never trained on
@@ -68,7 +68,7 @@ samples.forEach((s) => (byLabel[s.label] ||= []).push(s));
 let exCount = 0;
 Object.keys(byLabel).forEach((l) => {
   const b = document.createElement('button');
-  b.className = 'chip'; b.textContent = l; b.title = `Load a real handwritten "${l}" from the test set`;
+  b.textContent = l; b.title = `Load a real handwritten "${l}" from the test set`;
   b.addEventListener('click', () => { loadSample(byLabel[l][exCount++ % byLabel[l].length]); explain(); });
   ex.appendChild(b);
 });
@@ -231,7 +231,7 @@ function explain() {
   A = run;
   liveGuess();
   go(0);
-  document.querySelector('.stage-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  document.querySelector('.stage-col').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 $('#play').addEventListener('click', () => { if (!A) return; if (prog >= 1 && scene === SCENES.length - 1) go(0); else playing = !playing; });
 $('#prev').addEventListener('click', () => A && go(prog > 0.15 ? scene : scene - 1));
@@ -250,13 +250,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') go(scene - 1);
 });
 
-function idle(ctx, time) {
-  for (let i = 0; i < 5; i++) {
-    const x = 300 + i * 90, y = 230 + Math.sin(time * 2 + i) * 12;
-    bot(ctx, x, y, 26, BOT_COLORS[i], time, { blink: i, look: Math.sin(time + i) });
-  }
-  label(ctx, 'Draw a digit, then press Explain', W / 2, 330, { color: P.ink, size: 26, weight: 500 });
-  label(ctx, 'and we\'ll carry it through the network, one step at a time', W / 2, 368, { size: 17 });
+function idle(ctx) {
+  label(ctx, 'Draw a digit, then press Explain.', W / 2, H / 2, { color: P.ink, size: 22 });
 }
 
 function frame(now) {
@@ -272,10 +267,10 @@ function frame(now) {
   const d = stage.width / W;
   sctx.setTransform(d, 0, 0, d, 0, 0);
   backdrop(sctx, W, H, time);
-  if (A) SCENES[scene].draw(sctx, Math.min(1, prog), time, A); else idle(sctx, time);
+  if (A) SCENES[scene].draw(sctx, Math.min(1, prog), time, A); else idle(sctx);
   [...timeline.children].forEach((b, j) => { b.firstChild.style.width = `${(j < scene ? 1 : j === scene ? Math.min(1, prog) : 0) * 100}%`; });
-  const icon = playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z';
-  const pth = $('#play path'); if (pth.getAttribute('d') !== icon) pth.setAttribute('d', icon);
+  const pl = playing ? 'Pause' : (A && prog >= 1 && scene === SCENES.length - 1 ? 'Replay' : 'Play');
+  const lab = $('#play .play-label'); if (lab.textContent !== pl) lab.textContent = pl;
   $('#play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
   requestAnimationFrame(frame);
 }
@@ -294,5 +289,6 @@ await document.fonts.ready;
 // start with a real example so the stage is never empty
 loadSample(byLabel[Object.keys(byLabel)[2]][1]);
 liveGuess();
+A = buildRun(); go(0, 0.999, false);
 requestAnimationFrame(frame);
 window.__app = { go, explain, get state() { return { scene, prog, playing, A }; }, loadSample, byLabel };

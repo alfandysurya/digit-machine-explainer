@@ -1,4 +1,4 @@
-// "How good is the model?" section: stat tiles, training curves, per-class precision/recall,
+// "How well it works" section: key facts, training curves, per-class precision/recall,
 // confusion matrix and the most-confused pairs, all rendered from model/metrics.json.
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pc = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
@@ -6,11 +6,11 @@ const pc = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
 export function renderReport(m, root) {
   const K = m.labels.length;
   root.querySelector('#stats').innerHTML = [
-    [pc(m.test_accuracy, 2), `test accuracy on ${m.n_test.toLocaleString()} unseen digits`],
-    [m.errors, 'mistakes in total'],
-    [m.parameters.toLocaleString(), 'learned numbers (parameters)'],
-    [pc(m.confident_accuracy, 2), `accuracy when the model is ≥ 90% sure (${pc(m.confident_share)} of the time)`],
-  ].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+    [pc(m.test_accuracy, 2), `test accuracy`],
+    [m.errors, `wrong out of ${m.n_test.toLocaleString()}`],
+    [m.parameters.toLocaleString(), 'parameters'],
+    [pc(m.confident_accuracy, 2), `accuracy when it is at least 90% sure, which is ${pc(m.confident_share, 0)} of images`],
+  ].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
 
   // training curves (accuracy, one axis)
   const h = m.history, w = 460, ht = 220, pad = { l: 44, r: 84, t: 14, b: 30 };
@@ -58,7 +58,7 @@ export function renderReport(m, root) {
       html += `<span class="cell ${diag ? 'diag' : ''}" style="--a:${a.toFixed(2)}" title="${esc(tip)}">${K <= 12 && (diag || v) ? v : ''}</span>`;
     });
   });
-  root.querySelector('#cm').innerHTML = html + '</div><p class="muted small">Rows: true digit. Columns: what the model said. Diagonal = correct; coral = mistakes (darker = more).</p>';
+  root.querySelector('#cm').innerHTML = html + '</div>';
 
   // error analysis
   root.querySelector('#pairs').innerHTML = m.confused_pairs.map((p) => `

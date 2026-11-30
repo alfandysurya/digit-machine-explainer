@@ -73,20 +73,16 @@ export function rr(ctx, x, y, w, h, r) {
 }
 
 // a crisp activation map inside a rounded tile with a soft shadow
-export function tile(ctx, canvas, x, y, s, { alpha = 1, r = 8, border = P.line, glow = null } = {}) {
+// a crisp activation map inside a thin frame; the featured one gets a highlight frame
+export function tile(ctx, canvas, x, y, s, { alpha = 1, r = 3, glow = null } = {}) {
   if (alpha <= 0) return;
   ctx.save();
   ctx.globalAlpha *= alpha;
-  ctx.shadowColor = glow || P.shadow;
-  ctx.shadowBlur = glow ? 18 : 10;
-  ctx.shadowOffsetY = glow ? 0 : 4;
-  rr(ctx, x - 3, y - 3, s + 6, s + 6, r + 2);
-  ctx.fillStyle = border; ctx.fill();
-  ctx.shadowColor = 'transparent';
-  rr(ctx, x, y, s, s, r);
-  ctx.clip();
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(canvas, x, y, s, s);
+  ctx.lineWidth = glow ? 2.5 : 1;
+  ctx.strokeStyle = glow || P.line;
+  ctx.strokeRect(x - 0.5, y - 0.5, s + 1, s + 1);
   ctx.restore();
 }
 
@@ -115,17 +111,16 @@ export function label(ctx, text, x, y, { size = 15, color, align = 'center', wei
   ctx.restore();
 }
 
+// a short annotation line: a thin rule then the text (no badge)
 export function pill(ctx, text, x, y, { color, alpha = 1, size = 14 } = {}) {
   if (alpha <= 0) return;
   ctx.save();
   ctx.globalAlpha *= alpha;
   ctx.font = `500 ${size}px ${FONT}`;
-  const w = ctx.measureText(text).width + 26;
-  rr(ctx, x - w / 2, y - size, w, size * 2, size);
-  ctx.fillStyle = P.soft; ctx.fill();
-  ctx.strokeStyle = color || P.acc2; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = color || P.acc; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(text, x, y + 1);
+  const w = ctx.measureText(text).width;
+  ctx.fillStyle = color || P.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y);
+  ctx.fillRect(x - w / 2, y + size * 0.85, Math.min(w, 28), 1.5);
   ctx.restore();
 }
 
@@ -145,36 +140,19 @@ export function arrow(ctx, x0, y0, x1, y1, { color, alpha = 1, width = 2.5 } = {
   ctx.restore();
 }
 
-// A round, flat "data bot": the little character that carries numbers around.
-export function bot(ctx, x, y, r, color, time = 0, { look = 0, alpha = 1, blink = 0, carry = null } = {}) {
+// A data particle: a plain dot, optionally with the value it carries written beside it.
+export function bot(ctx, x, y, r, color, time = 0, { alpha = 1, carry = null } = {}) {
   if (alpha <= 0 || r <= 0.5) return;
   ctx.save();
   ctx.globalAlpha *= alpha;
-  ctx.translate(x, y);
-  // body with soft lower shade
-  const g = ctx.createLinearGradient(0, -r, 0, r);
-  g.addColorStop(0, color); g.addColorStop(1, shade(color, -0.28));
-  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
-  // highlight
-  ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.45, r * 0.28, r * 0.16, -0.5, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill();
-  if (r > 4) {
-    const bl = ((time * 0.9 + blink) % 4) < 0.12 ? 0.15 : 1;
-    for (const s of [-1, 1]) {
-      ctx.beginPath(); ctx.ellipse(s * r * 0.32, -r * 0.05, r * 0.2, r * 0.24 * bl, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff'; ctx.fill();
-      if (bl > 0.5) {
-        ctx.beginPath(); ctx.arc(s * r * 0.32 + look * r * 0.08, r * 0.0, r * 0.1, 0, Math.PI * 2);
-        ctx.fillStyle = '#141414'; ctx.fill();
-      }
-    }
-  }
-  if (carry !== null && r > 7) {
-    ctx.font = `600 ${Math.round(r * 0.62)}px ${FONT}`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    rr(ctx, -r * 0.8, r * 0.95, r * 1.6, r * 0.8, r * 0.3);
-    ctx.fillStyle = P.panel; ctx.fill(); ctx.strokeStyle = P.line; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = P.ink; ctx.fillText(carry, 0, r * 1.37);
+  const rr_ = Math.min(r, 6);
+  ctx.beginPath(); ctx.arc(x, y, rr_, 0, Math.PI * 2);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = P.panel; ctx.stroke();
+  if (carry !== null) {
+    ctx.font = `500 12px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3; ctx.strokeStyle = P.stage; ctx.strokeText(carry, x + 9, y);
+    ctx.fillStyle = P.ink; ctx.fillText(carry, x + 9, y);
   }
   ctx.restore();
 }
@@ -186,27 +164,8 @@ export function shade(hex, amt) {
 
 // backdrop: the stage surface with a faint field of digits, echoing the portfolio's ASCII intro
 let dotField = null;
-export function backdrop(ctx, W, H, time) {
+export function backdrop(ctx, W, H) {
   ctx.fillStyle = P.stage; ctx.fillRect(0, 0, W, H);
-  if (!dotField) {
-    dotField = document.createElement('canvas');
-    dotField.width = W * 2; dotField.height = H * 2;
-    const g = dotField.getContext('2d');
-    g.scale(2, 2);
-    g.font = `400 11px ui-monospace, Menlo, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = P.dim;
-    const chars = '01.:·+';
-    for (let y = 12; y < H; y += 22) for (let x = 12; x < W; x += 22) {
-      const r = rand(x * 7.1 + y * 3.3);
-      if (r < 0.55) continue;
-      g.globalAlpha = 0.05 + 0.1 * rand(x + y * 13);
-      g.fillText(chars[Math.floor(rand(x * 3 + y) * chars.length)], x, y);
-    }
-  }
-  ctx.save();
-  ctx.globalAlpha = 0.75 + 0.25 * Math.sin(time * 0.6);
-  ctx.drawImage(dotField, 0, 0, W, H);
-  ctx.restore();
 }
 
 // recolour an alpha-only drawing in one colour (the pad stores ink as opacity)

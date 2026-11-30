@@ -4,7 +4,7 @@
 
 An end-to-end data-science portfolio project: data preparation, model training, evaluation and error analysis in
 PyTorch, then a hand-written JavaScript inference engine that exposes every intermediate number to a nine-scene animated
-explainer in a flat, colourful "space science show" style. Everything runs in the browser; there is no server.
+explainer in a quiet editorial layout that matches my portfolio (light and dark themes). Everything runs in the browser; there is no server.
 
 > Live demo: enable GitHub Pages for this repo (Settings → Pages → Source: GitHub Actions); the included workflow publishes `web/`.
 
@@ -111,5 +111,5 @@ web/model/                weights.json, metrics.json, samples.json, model.onnx
 - Dataset: MNIST, by Yann LeCun, Corinna Cortes and Christopher Burges.
 - Inspiration for visualising convolutions: [okdalto/conv_visualizer](https://github.com/okdalto/conv_visualizer)
   (no code reused).
-- Visual style inspired by flat, colourful science-explainer animation. All characters and illustrations are original
+- All visuals are original
   and drawn in code.

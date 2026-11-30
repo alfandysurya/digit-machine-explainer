@@ -16,14 +16,14 @@ const sDraw = {
   dur: 6,
   draw(ctx, t, time, A) {
     const s = backOut(seg(t, 0, 0.25));
-    const size = 290 * s, cx = 330, cy = 270 + Math.sin(time * 1.3) * 4;
+    const size = 290 * s, cx = 330, cy = 270;
     const x = cx - size / 2, y = cy - size / 2;
     if (size > 2) {
       ctx.save();
-      ctx.shadowColor = P.shadow; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
-      rr(ctx, x - 12, y - 12, size + 24, size + 24, 26); ctx.fillStyle = P.panel; ctx.fill();
+      
+      rr(ctx, x - 1, y - 1, size + 2, size + 2, 5); ctx.fillStyle = P.line; ctx.fill();
       ctx.restore();
-      rr(ctx, x, y, size, size, 16); ctx.fillStyle = P.cell; ctx.fill();
+      rr(ctx, x, y, size, size, 4); ctx.fillStyle = P.cell; ctx.fill();
       ctx.drawImage(A.rawT, x, y, size, size);
     }
     pill(ctx, `${A.raw.width} × ${A.raw.height} screen pixels`, cx, 465, { alpha: seg(t, 0.2, 0.3), color: P.hi });
@@ -57,13 +57,13 @@ const sDraw = {
         ctx.lineCap = 'round'; ctx.lineWidth = 18; ctx.strokeStyle = P.pos;
         ctx.beginPath(); ctx.moveTo(lx + R * 0.75, ly + R * 0.75); ctx.lineTo(lx + R * 1.15, ly + R * 1.15); ctx.stroke();
         ctx.restore();
-        label(ctx, 'zoomed in: just tiny squares', lx, ly + R + 60, { alpha: seg(t, 0.45, 0.55), color: P.ink, size: 17 });
+        label(ctx, 'zoomed in: individual pixels', lx, ly + R + 60, { alpha: seg(t, 0.45, 0.55), color: P.ink, size: 17 });
       }
     }
     // the crew arrives
     for (let i = 0; i < 3; i++) {
       const a = backOut(seg(t, 0.1 + i * 0.06, 0.3 + i * 0.06));
-      bot(ctx, 80 + i * 0 + 0, 140 + i * 120 + Math.sin(time * 2 + i) * 6, 22 * a, BOT_COLORS[i], time, { look: 1, blink: i });
+      void a;
     }
   },
   math: (A) => `<p>The drawing pad is a <b>${A.raw.width} × ${A.raw.height}</b> canvas. Each pixel stores red, green, blue and
@@ -81,7 +81,7 @@ const sPixels = {
     const G = { x: 360, y: 90, s: 330 };
     const fadeTab = 1 - seg(t, 0.55, 0.7) * 0.6;
     ctx.save(); ctx.globalAlpha = fadeTab;
-    rr(ctx, T.x - 8, T.y - 8, T.s + 16, T.s + 16, 20); ctx.fillStyle = P.panel; ctx.fill();
+    rr(ctx, T.x - 8, T.y - 8, T.s + 16, T.s + 16, 4); ctx.fillStyle = P.panel; ctx.fill(); ctx.strokeStyle = P.line; ctx.lineWidth = 1; ctx.stroke();
     rr(ctx, T.x, T.y, T.s, T.s, 12); ctx.fillStyle = P.cell; ctx.fill();
     ctx.drawImage(A.rawT, T.x, T.y, T.s, T.s);
     ctx.restore();
@@ -97,7 +97,7 @@ const sPixels = {
       ctx.rect(bx, by, bw, bh);
       ctx.setLineDash([L, per]);
       ctx.stroke(); ctx.restore();
-      label(ctx, '1. crop to the ink', T.x + T.s / 2, T.y + T.s + 34, { color: P.hi, alpha: bt });
+      label(ctx, 'a. crop to the ink', T.x + T.s / 2, T.y + T.s + 34, { color: P.hi, alpha: bt });
     }
     // fly into the 20x20 box inside the 28x28 frame
     const cell = G.s / 28, side = Math.max(b.w, b.h), sc = 20 / side;
@@ -119,7 +119,7 @@ const sPixels = {
     if (gridA > 0) {
       tile(ctx, A.c.input, G.x, G.y, G.s, { alpha: gridA, r: 10 });
       gridLines(ctx, G.x, G.y, G.s, 28, 0.22 * gridA);
-      label(ctx, '2. shrink + centre: 28 × 28 grid', G.x + G.s / 2, G.y + G.s + 34, { color: P.acc, alpha: gridA });
+      label(ctx, 'b. shrink and centre into 28 × 28', G.x + G.s / 2, G.y + G.s + 34, { color: P.acc, alpha: gridA });
     }
     // number zoom
     const zt = seg(t, 0.62, 0.78);
@@ -132,7 +132,7 @@ const sPixels = {
       ctx.lineWidth = 1.5; ctx.setLineDash([4, 5]);
       ctx.beginPath(); ctx.moveTo(hx + hs, hy); ctx.lineTo(Z.x, Z.y); ctx.moveTo(hx + hs, hy + hs); ctx.lineTo(Z.x, Z.y + Z.s); ctx.stroke();
       ctx.setLineDash([]);
-      rr(ctx, Z.x - 8, Z.y - 8, Z.s + 16, Z.s + 16, 16); ctx.fillStyle = P.panel; ctx.fill();
+      rr(ctx, Z.x - 8, Z.y - 8, Z.s + 16, Z.s + 16, 4); ctx.fillStyle = P.panel; ctx.fill(); ctx.strokeStyle = P.line; ctx.lineWidth = 1; ctx.stroke();
       const zc = Z.s / n;
       for (let yy = 0; yy < n; yy++)
         for (let xx = 0; xx < n; xx++) {
@@ -144,8 +144,8 @@ const sPixels = {
           label(ctx, v.toFixed(1), Z.x + xx * zc + zc / 2, Z.y + yy * zc + zc / 2, { size: 12, color: v > 0.55 ? P.panel : P.ink, alpha: reveal, weight: 600 });
         }
       ctx.restore();
-      label(ctx, '3. each square = one number', Z.x + Z.s / 2, Z.y + Z.s + 34, { color: P.hi, alpha: zt });
-      label(ctx, '0 = empty · 1 = full ink', Z.x + Z.s / 2, Z.y + Z.s + 58, { size: 13, alpha: zt });
+      label(ctx, 'c. each square is one number', Z.x + Z.s / 2, Z.y + Z.s + 34, { color: P.hi, alpha: zt });
+      label(ctx, '0 = no ink, 1 = full ink', Z.x + Z.s / 2, Z.y + Z.s + 58, { size: 13, alpha: zt });
     }
     pill(ctx, '28 × 28 = 784 numbers', G.x + G.s / 2, 498, { alpha: seg(t, 0.85, 0.95), color: P.acc, size: 16 });
   },
@@ -183,7 +183,7 @@ const sConv = {
       rr(ctx, I.x + (kx - 1) * cell, I.y + (ky - 1) * cell, 3 * cell, 3 * cell, 4); ctx.stroke();
       // the filter itself
       const K = { x: 400, y: 180, s: 150 }, kc = K.s / 3;
-      rr(ctx, K.x - 8, K.y - 8, K.s + 16, K.s + 16, 16); ctx.fillStyle = P.panel; ctx.fill();
+      rr(ctx, K.x - 8, K.y - 8, K.s + 16, K.s + 16, 4); ctx.fillStyle = P.panel; ctx.fill(); ctx.strokeStyle = P.line; ctx.lineWidth = 1; ctx.stroke();
       const m = A.k1max;
       for (let i = 0; i < 9; i++) {
         const wv = A.net.c1w[f * 9 + i];
@@ -193,7 +193,7 @@ const sConv = {
         label(ctx, fmt(wv, 2), K.x + (i % 3) * kc + kc / 2, K.y + Math.floor(i / 3) * kc + kc / 2, { size: 14, color: P.ink, weight: 600 });
       }
       label(ctx, `filter #${f + 1} · 9 learned weights`, K.x + K.s / 2, K.y - 26, { color: P.hi });
-      label(ctx, 'multiply & add', K.x + K.s / 2, K.y + K.s + 30, { size: 13 });
+      label(ctx, 'multiply, then add up', K.x + K.s / 2, K.y + K.s + 30, { size: 13 });
       // beams
       const wx = I.x + (kx + 0.5) * cell, wy = I.y + (ky + 0.5) * cell;
       const O = { x: 640, y: 120, s: 280 };
@@ -282,7 +282,7 @@ const sRelu = {
     pill(ctx, e < 0.5 ? 'before: blue + coral' : 'after: coral values became 0', 270, 470, { color: e < 0.5 ? P.neg : P.pos, size: 15 });
     // the ReLU graph
     const G = { x: 600, y: 120, w: 300, h: 290 }, ox = G.x + G.w / 2, oy = G.y + G.h * 0.72, u = 42;
-    rr(ctx, G.x - 16, G.y - 50, G.w + 32, G.h + 90, 20); ctx.fillStyle = P.panel; ctx.fill();
+    rr(ctx, G.x - 16, G.y - 50, G.w + 32, G.h + 90, 4); ctx.fillStyle = P.panel; ctx.fill(); ctx.strokeStyle = P.line; ctx.lineWidth = 1; ctx.stroke();
     label(ctx, 'ReLU(x) = max(0, x)', ox, G.y - 22, { color: P.ink, size: 18 });
     ctx.strokeStyle = P.line; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(G.x, oy); ctx.lineTo(G.x + G.w, oy); ctx.moveTo(ox, G.y); ctx.lineTo(ox, G.y + G.h); ctx.stroke();
@@ -324,7 +324,7 @@ const sPool = {
       rr(ctx, L.x + qx * 2 * lc, L.y + qy * 2 * lc, 2 * lc, 2 * lc, 3); ctx.stroke();
       // the four candidates
       const M = { x: 405, y: 190, s: 130 }, mc = M.s / 2;
-      rr(ctx, M.x - 8, M.y - 8, M.s + 16, M.s + 16, 16); ctx.fillStyle = P.panel; ctx.fill();
+      rr(ctx, M.x - 8, M.y - 8, M.s + 16, M.s + 16, 4); ctx.fillStyle = P.panel; ctx.fill(); ctx.strokeStyle = P.line; ctx.lineWidth = 1; ctx.stroke();
       const win = A.acts.pool1Idx[f * 196 + k];
       for (let dy = 0; dy < 2; dy++)
         for (let dx = 0; dx < 2; dx++) {
@@ -334,7 +334,7 @@ const sPool = {
           ctx.fillStyle = isMax ? P.hi : P.cell; ctx.fill();
           label(ctx, v.toFixed(2), M.x + dx * mc + mc / 2, M.y + dy * mc + mc / 2, { size: 16, color: isMax ? '#141414' : P.dim, weight: 600 });
         }
-      label(ctx, 'keep the biggest', M.x + M.s / 2, M.y - 26, { color: P.hi });
+      label(ctx, 'keep the largest', M.x + M.s / 2, M.y - 26, { color: P.hi });
       arrow(ctx, M.x + M.s + 18, M.y + M.s / 2, R.x - 16, R.y + (qy + 0.5) * rc, { color: P.hi, alpha: 0.7 });
       rr(ctx, R.x - 3, R.y - 3, R.s + 6, R.s + 6, 10); ctx.fillStyle = P.line; ctx.fill();
       rr(ctx, R.x, R.y, R.s, R.s, 8); ctx.fillStyle = P.cell; ctx.fill();
@@ -344,7 +344,7 @@ const sPool = {
       ctx.restore();
       gridLines(ctx, R.x, R.y, R.s, 14, 0.15);
       label(ctx, 'pooled · 14 × 14', R.x + R.s / 2, R.y - 24, { color: P.ink });
-      label(ctx, 'a quarter of the numbers, same story', R.x + R.s / 2, R.y + R.s + 30, { size: 13 });
+      label(ctx, 'a quarter of the numbers, same shape', R.x + R.s / 2, R.y + R.s + 30, { size: 13 });
       ctx.restore();
     }
     const ph2 = seg(t, 0.66, 1);
@@ -424,7 +424,7 @@ const sDeep = {
       tile(ctx, A.c.pool2[c], xx, yy, ss, { r: 6, alpha: pe, glow: c === A.f2 ? P.hi : null });
     });
     label(ctx, pe < 0.5 ? '16 maps · 14 × 14 (after ReLU)' : '16 maps · pooled to 7 × 7', 752, 490, { color: P.ink, alpha: seg(t, 0.3, 0.4) });
-    pill(ctx, 'each new map mixes all 8 old ones', 380, 40, { color: P.alt, alpha: seg(t, 0.15, 0.25), size: 14 });
+    pill(ctx, 'each new map reads all 8 previous maps', 380, 40, { color: P.alt, alpha: seg(t, 0.15, 0.25), size: 14 });
   },
   math: (A) => {
     const f = A.f2, o = A.c2contrib;
@@ -452,7 +452,7 @@ const sDense = {
     for (let c = 0; c < C2; c++) { const [x, y, s] = mapPos(c); tile(ctx, A.c.pool2[c], x, y, s, { r: 5, alpha: mapsA }); }
     label(ctx, '16 × 7 × 7', 135, 450, { color: P.ink, alpha: mapsA });
     // tape outline
-    rr(ctx, T.x - 6, T.y - 6, 14 * T.c + 12, 56 * T.c + 12, 8); ctx.fillStyle = P.panel; ctx.fill();
+    rr(ctx, T.x - 6, T.y - 6, 14 * T.c + 12, 56 * T.c + 12, 4); ctx.fillStyle = P.panel; ctx.fill(); ctx.strokeStyle = P.line; ctx.lineWidth = 1; ctx.stroke();
     if (fly < 1) {
       const m = A.p2max;
       for (let i = 0; i < 784; i++) {
@@ -564,8 +564,8 @@ const sSoftmax = {
       const x = x0 + ((k + 0.5) * (x1 - x0)) / K - bw / 2;
       const win = k === A.acts.top;
       ctx.save();
-      if (win && e > 0.8) { ctx.shadowColor = P.acc; ctx.shadowBlur = 25 * seg(t, 0.72, 0.85); }
-      rr(ctx, x, base - Math.max(h, 2), bw, Math.max(h, 2), Math.min(8, bw / 3));
+      
+      rr(ctx, x, base - Math.max(h, 2), bw, Math.max(h, 2), 2);
       ctx.fillStyle = e < 0.5 ? (zs[k] > 0 ? P.pos : P.neg) : win ? P.acc : P.alt;
       ctx.fill();
       ctx.restore();
@@ -573,16 +573,16 @@ const sSoftmax = {
       const txt = e < 0.5 ? zs[k].toFixed(1) : pct(ps[k]);
       if (K <= 20) label(ctx, txt, x + bw / 2, base - h - 14, { size: 13, color: P.ink, alpha: grow });
     }
-    pill(ctx, e < 0.5 ? 'raw scores (any size, can be negative)' : 'probabilities (0 – 100%, sum = 100%)', 480, 70,
+    pill(ctx, e < 0.5 ? 'raw scores' : 'probabilities, summing to 100%', 480, 70,
       { color: e < 0.5 ? P.pos : P.acc, size: 16 });
-    if (t > 0.3 && t < 0.45) label(ctx, 'e^score, then divide by the total…', 480, 110, { color: P.hi, alpha: seg(t, 0.3, 0.34) * (1 - seg(t, 0.41, 0.45)) });
+    if (t > 0.3 && t < 0.45) label(ctx, 'exponentiate each score, divide by the total', 480, 110, { color: P.hi, alpha: seg(t, 0.3, 0.34) * (1 - seg(t, 0.41, 0.45)) });
     // celebration
     const ct = seg(t, 0.78, 1);
     if (ct > 0) {
       const k = A.acts.top, x = x0 + ((k + 0.5) * (x1 - x0)) / K, y = base - ps[k] * Hm;
       for (let n = 0; n < 5; n++) {
         const a = n * 1.256 + time * 0.8, d = 45 + 10 * Math.sin(time * 3 + n);
-        bot(ctx, x + Math.cos(a) * d, y - 30 + Math.sin(a) * d * 0.5 - Math.abs(Math.sin(time * 5 + n)) * 10, 10 * backOut(ct), BOT_COLORS[n], time, { blink: n });
+      // (decorative particle removed)
       }
     }
   },
@@ -608,19 +608,19 @@ const sAnswer = {
     const a = backOut(seg(t, 0, 0.2));
     ctx.save();
     ctx.translate(C.x + C.w / 2, C.y + C.h / 2); ctx.scale(a, a); ctx.translate(-C.x - C.w / 2, -C.y - C.h / 2);
-    ctx.shadowColor = P.shadow; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
-    rr(ctx, C.x, C.y, C.w, C.h, 28); ctx.fillStyle = P.panel; ctx.fill();
+    
+    rr(ctx, C.x, C.y, C.w, C.h, 4); ctx.fillStyle = P.panel; ctx.fill(); ctx.strokeStyle = P.line; ctx.lineWidth = 1; ctx.stroke();
     ctx.restore();
     if (a > 0.6) {
-      label(ctx, p > 0.9 ? 'I\'m pretty sure it\'s a' : p > 0.6 ? 'I think it\'s a' : 'Hmm… my best guess is', C.x + C.w / 2, C.y + 42, { color: P.dim, size: 17 });
-      label(ctx, A.net.labels[k], C.x + C.w / 2, C.y + 140 + Math.sin(time * 2) * 3, { color: P.acc, size: 150, weight: 500 });
+      label(ctx, p > 0.9 ? 'Prediction' : 'Prediction (not very sure)', C.x + C.w / 2, C.y + 42, { color: P.dim, size: 16 });
+      label(ctx, A.net.labels[k], C.x + C.w / 2, C.y + 140, { color: P.acc, size: 150, weight: 500 });
       label(ctx, `${(p * 100).toFixed(1)}% confident`, C.x + C.w / 2, C.y + 238, { color: P.ink, size: 20, weight: 600 });
       A.acts.order.slice(0, 3).forEach((c, i) => {
         const y = C.y + 290 + i * 40, bw = 200 * easeOut(seg(t, 0.15 + i * 0.05, 0.4 + i * 0.05)) * A.acts.probs[c];
         label(ctx, `#${i + 1}`, C.x + 40, y, { size: 14 });
         label(ctx, A.net.labels[c], C.x + 78, y, { size: 22, color: i === 0 ? P.acc : P.ink, weight: 600 });
-        rr(ctx, C.x + 110, y - 9, 200, 18, 9); ctx.fillStyle = P.cell; ctx.fill();
-        if (bw > 1) { rr(ctx, C.x + 110, y - 9, Math.max(bw, 18), 18, 9); ctx.fillStyle = i === 0 ? P.acc : P.alt; ctx.fill(); }
+        rr(ctx, C.x + 110, y - 6, 200, 12, 2); ctx.fillStyle = P.cell; ctx.fill();
+        if (bw > 1) { rr(ctx, C.x + 110, y - 6, Math.max(bw, 3), 12, 2); ctx.fillStyle = i === 0 ? P.acc : P.alt; ctx.fill(); }
         label(ctx, pct(A.acts.probs[c]), C.x + 345, y, { size: 13, color: P.ink });
       });
     }
@@ -636,7 +636,7 @@ const sAnswer = {
       ctx.drawImage(A.c.sal, S.x, S.y, S.s, S.s);
       ctx.restore();
     }
-    label(ctx, 'what the model looked at', S.x + S.s / 2, S.y - 26, { color: P.ink, alpha: seg(t, 0.1, 0.25) });
+    label(ctx, 'which pixels mattered', S.x + S.s / 2, S.y - 26, { color: P.ink, alpha: seg(t, 0.1, 0.25) });
     const la = seg(t, 0.5, 0.6);
     ctx.globalAlpha = la;
     ctx.fillStyle = P.pos; ctx.beginPath(); ctx.arc(S.x + 10, S.y + S.s + 34, 8, 0, Math.PI * 2); ctx.fill();
@@ -646,7 +646,7 @@ const sAnswer = {
     label(ctx, `ink that argued against it`, S.x + 28, S.y + S.s + 64, { align: 'left', alpha: la, color: P.ink, size: 14 });
     for (let n = 0; n < 3; n++) {
       const ba = backOut(seg(t, 0.25 + n * 0.08, 0.45 + n * 0.08));
-      bot(ctx, C.x + 60 + n * 130, C.y + C.h + 22 - Math.abs(Math.sin(time * 4 + n)) * 14, 16 * ba, BOT_COLORS[n + 2], time, { blink: n });
+      // (decorative particle removed)
     }
   },
   math: (A) => `<p>The heat map is a <b>saliency map</b>: the gradient of the winning score with respect to each input pixel,
