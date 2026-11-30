@@ -6,9 +6,13 @@ An end-to-end data-science portfolio project: data preparation, model training, 
 PyTorch, then a hand-written JavaScript inference engine that exposes every intermediate number to a nine-scene animated
 explainer in a quiet editorial layout that matches my portfolio (light and dark themes). Everything runs in the browser; there is no server.
 
-> Live demo: enable GitHub Pages for this repo (Settings → Pages → Source: GitHub Actions); the included workflow publishes `web/`.
+**Live demo:** https://alfandysurya.github.io/digit-machine-explainer/
 
-![Nine scenes from drawing to answer](docs/scenes.png)
+![The explainer page](docs/page.png)
+
+![The nine scenes, from drawing to answer](docs/scenes.png)
+
+Dark theme: [page](docs/page-dark.png) · [scenes](docs/scenes-dark.png)
 
 ## What the visitor sees
 
