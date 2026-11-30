@@ -10,7 +10,7 @@ const [weights, metrics, samples] = await Promise.all(
 );
 const net = new TinyCNN(weights);
 syncTheme();
-renderReport(metrics, $('#report'));
+renderReport(metrics, $('#results'));
 
 // ------------------------------------------------------------------ drawing pad
 const pad = $('#pad');
@@ -231,7 +231,7 @@ function explain() {
   A = run;
   liveGuess();
   go(0);
-  document.querySelector('.stage-col').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  document.querySelector('#explainer').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 $('#play').addEventListener('click', () => { if (!A) return; if (prog >= 1 && scene === SCENES.length - 1) go(0); else playing = !playing; });
 $('#prev').addEventListener('click', () => A && go(prog > 0.15 ? scene : scene - 1));
@@ -276,13 +276,24 @@ function frame(now) {
 }
 
 // theme: follow the OS, or the switch in the header; repaint canvas art when it changes
-function onTheme() { syncTheme(); redrawPad(); if (A) paint(A); renderReport(metrics, $('#report')); }
+function onTheme() { syncTheme(); redrawPad(); if (A) paint(A); renderReport(metrics, $('#results')); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
 new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+const isDark = () => getComputedStyle(document.documentElement).getPropertyValue('--is-dark').trim() === '1';
+const syncSwitch = () => $('#theme').setAttribute('aria-checked', String(isDark()));
 $('#theme').addEventListener('click', () => {
-  const dark = getComputedStyle(document.documentElement).getPropertyValue('--is-dark').trim() === '1';
-  document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('portfolio-theme', next); } catch (e) { /* storage blocked: theme still switches */ }
+  syncSwitch();
 });
+syncSwitch();
+// highlight the section in view in the header nav, like the portfolio
+const navLinks = [...document.querySelectorAll('header nav a[href^="#"]')];
+const spy = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+['explainer', 'network', 'results'].forEach((id) => spy.observe(document.getElementById(id)));
 window.addEventListener('resize', sizePad);
 sizeStage(); sizePad(); syncText();
 await document.fonts.ready;

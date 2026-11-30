@@ -10,7 +10,7 @@ export function renderReport(m, root) {
     [m.errors, `wrong out of ${m.n_test.toLocaleString()}`],
     [m.parameters.toLocaleString(), 'parameters'],
     [pc(m.confident_accuracy, 2), `accuracy when it is at least 90% sure, which is ${pc(m.confident_share, 0)} of images`],
-  ].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+  ].map(([v, l]) => `<div class="hl"><b>${v}</b><span>${l}</span></div>`).join('');
 
   // training curves (accuracy, one axis)
   const h = m.history, w = 460, ht = 220, pad = { l: 44, r: 84, t: 14, b: 30 };
