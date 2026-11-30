@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inside the Digit Machine</title>
   <meta name="description" content="Draw a digit and watch, step by step, how a small convolutional neural network reads it. Runs entirely in your browser.">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e3058'/%3E%3Ctext x='16' y='23' font-family='Helvetica' font-size='20' text-anchor='middle' fill='white'%3E7%3C/text%3E%3C/svg%3E">
   <script>try { var t = localStorage.getItem('portfolio-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
 </head>
@@ -35,10 +35,7 @@
 
   <main id="top">
     <section class="intro wrap">
-      <canvas id="hero-bg" class="hero-bg" aria-hidden="true"></canvas>
-      <a class="who" data-portfolio href="https://claude.ai/artifact/GcJCfPrwP7u17Cj7MrTBVv">
-        <div><b>Alfandy Surya</b><span>Data Scientist, Jakarta · Personal project</span></div>
-      </a>
+      <canvas id="hero-bg" class="hero-bg" aria-hidden="true" width="560" height="440" style="display:none"></canvas>
       <h1>Inside the Digit Machine</h1>
       <p class="lead">I trained a small convolutional network to read handwritten digits, then rewrote its forward pass by hand in
         JavaScript so you can watch every number it computes. Draw a digit and step through how it gets read.</p>
@@ -152,7 +149,7 @@
       <a class="to-top" href="#top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
     </div>
   </footer>
-  <script type="module" src="js/hero.js"></script>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/hero.js?v=3"></script>
+  <script type="module" src="js/main.js?v=3"></script>
 </body>
 </html>

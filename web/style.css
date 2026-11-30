@@ -78,10 +78,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (min-width: 1041px) { .intro > .lead, .intro > h1 { max-width: min(54%, 56ch); } }
 :root[data-theme="dark"] .hero-bg { opacity: .6; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero-bg { opacity: .6; } }
-@media (max-width: 1040px) { .hero-bg { display: none; } }
-.who { display: flex; align-items: center; gap: 14px; text-decoration: none; width: fit-content; }
-.who b { display: block; color: var(--ink); font-weight: 500; }
-.who span { font-size: 14.5px; color: var(--muted); }
+@media (min-width: 1041px) { .hero-bg { display: block !important; } } /* hidden inline until this stylesheet loads */
 .intro h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.08; max-width: 19ch; }
 .lead { font-size: 19px; max-width: 56ch; }
 .links { display: flex; flex-wrap: wrap; gap: 12px; }

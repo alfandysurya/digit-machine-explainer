@@ -2,7 +2,10 @@
 // two pooled feature maps fill in behind it, and the evidence flows into ten output nodes.
 // Drawn faintly behind the text; honours prefers-reduced-motion and pauses when off screen.
 const cv = document.getElementById('hero-bg');
-if (cv) start(cv);
+// Only run when the stylesheet has placed the canvas behind the text; with a stale or
+// missing stylesheet it would otherwise render full size on top of the intro.
+if (cv && getComputedStyle(cv).position === 'absolute' && getComputedStyle(cv).display !== 'none') start(cv);
+else if (cv) cv.remove();
 
 async function start(cv) {
   const g = cv.getContext('2d');
@@ -48,9 +51,9 @@ async function start(cv) {
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', readTheme);
 
   // layout
-  const IN = { x: 24, y: 64, c: 9 };            // 28x28 input, 252px
-  const FM = [{ x: 318, y: 92, c: 8 }, { x: 340, y: 120, c: 8 }]; // two 14x14 maps, 112px, stacked
-  const OUT = { x: 522, y0: 70, dy: 34 };       // ten output nodes
+  const IN = { x: 24, y: 94, c: 9 };            // 28x28 input, 252px
+  const FM = [{ x: 318, y: 84, c: 8 }, { x: 318, y: 244, c: 8 }]; // two 14x14 maps, 112px, one above the other
+  const OUT = { x: 522, y0: 67, dy: 34 };       // ten output nodes
   const SCAN = 4.6, HOLD = 2.2, FADE = 0.8, CYCLE = SCAN + HOLD + FADE;
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -106,17 +109,19 @@ async function start(cv) {
       const fx = IN.x + (2 * sx - 0.5) * IN.c, fy = IN.y + (2 * sy - 0.5) * IN.c;
       g.globalAlpha = 0.75 * fade; g.strokeStyle = C.hi; g.lineWidth = 1.5;
       g.strokeRect(fx, fy, 3 * IN.c, 3 * IN.c);
-      const tx = FM[1].x + sx * FM[1].c + FM[1].c / 2, ty = FM[1].y + sy * FM[1].c + FM[1].c / 2;
-      g.globalAlpha = 0.35 * fade; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(fx + 3 * IN.c, fy + 1.5 * IN.c); g.lineTo(tx, ty); g.stroke();
-      g.globalAlpha = 0.8 * fade; g.fillStyle = C.hi;
-      g.fillRect(tx - FM[1].c / 2 + 0.5, ty - FM[1].c / 2 + 0.5, FM[1].c - 1, FM[1].c - 1);
+      for (const fm of FM) {
+        const tx = fm.x + sx * fm.c + fm.c / 2, ty = fm.y + sy * fm.c + fm.c / 2;
+        g.globalAlpha = 0.3 * fade; g.lineWidth = 1; g.strokeStyle = C.hi;
+        g.beginPath(); g.moveTo(fx + 3 * IN.c, fy + 1.5 * IN.c); g.lineTo(tx, ty); g.stroke();
+        g.globalAlpha = 0.8 * fade; g.fillStyle = C.hi;
+        g.fillRect(tx - fm.c / 2 + 0.5, ty - fm.c / 2 + 0.5, fm.c - 1, fm.c - 1);
+      }
     }
 
     // connections to output nodes, then the winning node lights up
     const lab = +s.label;
     const win = Math.max(0, Math.min(1, (lt - SCAN) / 0.9));
-    const ex = FM[1].x + 14 * FM[1].c, ey = FM[1].y + 7 * FM[1].c;
+    const ex = FM[0].x + 14 * FM[0].c + 6, ey = (FM[0].y + FM[1].y + 14 * FM[1].c) / 2;
     g.lineWidth = 1;
     for (let d = 0; d < 10; d++) {
       const oy = OUT.y0 + d * OUT.dy;
