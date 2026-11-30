@@ -1,7 +1,7 @@
 import { TinyCNN } from './cnn.js';
 import { preprocess } from './preprocess.js';
 import { SCENES, W, H } from './scenes.js';
-import { P, BOT_COLORS, backdrop, bot, label, mapCanvas, maxAbs } from './gfx.js';
+import { P, BOT_COLORS, backdrop, bot, label, mapCanvas, maxAbs, syncTheme, tint } from './gfx.js';
 import { renderReport } from './report.js';
 
 const $ = (s) => document.querySelector(s);
@@ -9,6 +9,7 @@ const [weights, metrics, samples] = await Promise.all(
   ['model/weights.json', 'model/metrics.json', 'model/samples.json'].map((u) => fetch(u).then((r) => r.json())),
 );
 const net = new TinyCNN(weights);
+syncTheme();
 renderReport(metrics, $('#report'));
 
 // ------------------------------------------------------------------ drawing pad
@@ -23,10 +24,10 @@ function sizePad() {
 function redrawPad() {
   pctx.clearRect(0, 0, pad.width, pad.height);
   pctx.lineCap = pctx.lineJoin = 'round';
-  pctx.strokeStyle = '#fff';
+  pctx.strokeStyle = P.ink;
   pctx.lineWidth = pad.width * 0.07;
   for (const s of strokes) {
-    if (s.image) { pctx.drawImage(s.image, 0, 0, pad.width, pad.height); continue; }
+    if (s.image) { pctx.drawImage(tint(s.image, P.ink), 0, 0, pad.width, pad.height); continue; }
     pctx.beginPath();
     s.forEach(([u, v], i) => (i ? pctx.lineTo(u * pad.width, v * pad.height) : pctx.moveTo(u * pad.width, v * pad.height)));
     if (s.length === 1) pctx.lineTo(s[0][0] * pad.width + 0.1, s[0][1] * pad.height);
@@ -84,14 +85,10 @@ function loadSample(s) {
 // ------------------------------------------------------------------ model run -> everything the scenes need
 function argmax(arr, from, to) { let b = from; for (let i = from; i < to; i++) if (arr[i] > arr[b]) b = i; return b - from; }
 
-function buildRun() {
-  const prep = prepare();
-  if (!prep) return null;
-  const acts = net.forward(prep.pixels);
-  const raw = document.createElement('canvas');
-  raw.width = pad.width; raw.height = pad.height;
-  raw.getContext('2d').drawImage(pad, 0, 0);
-  const { C1, C2 } = net;
+// Every image the scenes draw is baked here from the current theme's colours (re-run on theme change).
+const rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+function paint(A) {
+  const { acts, sal, raw } = A, { C1, C2 } = net, pos = rgb(P.pos), neg = rgb(P.neg);
   const c = { input: mapCanvas(acts.input, 0, 28, 'ink'), conv1: [], relu1: [], pool1: [], conv2: [], relu2: [], pool2: [], k1: [] };
   const k1max = maxAbs(net.c1w);
   for (let i = 0; i < C1; i++) {
@@ -111,22 +108,34 @@ function buildRun() {
   // the tape is the flattened 784-vector laid out 14 cells wide
   {
     const g = c.tape.getContext('2d'), img = g.createImageData(14, 56);
-    const src = mapCanvas(acts.pool2.slice(0, 784), 0, 28, 'teal', p2max).getContext('2d').getImageData(0, 0, 28, 28).data;
+    const src = mapCanvas(acts.pool2.slice(0, 784), 0, 28, 'pos', p2max).getContext('2d').getImageData(0, 0, 28, 28).data;
     for (let i = 0; i < 784; i++) img.data.set(src.slice(i * 4, i * 4 + 4), i * 4);
     g.putImageData(img, 0, 0);
   }
-  // saliency: yellow = supports the answer, pink = argues against it
-  const sal = net.saliency(acts, acts.top);
+  // saliency: blue = supports the answer, coral = argues against it
   const sm = maxAbs(sal);
   c.sal = document.createElement('canvas'); c.sal.width = c.sal.height = 28;
   {
     const g = c.sal.getContext('2d'), img = g.createImageData(28, 28);
     sal.forEach((v, i) => {
       const a = Math.min(1, (Math.abs(v) / sm) * 1.8);
-      img.data.set(v >= 0 ? [255, 210, 63, a * 255] : [255, 79, 139, a * 255], i * 4);
+      img.data.set([...(v >= 0 ? pos : neg), a * 255], i * 4);
     });
     g.putImageData(img, 0, 0);
   }
+  A.c = c; A.rawT = tint(raw, P.ink); A.k1max = k1max; A.p2max = p2max;
+  return A;
+}
+
+function buildRun() {
+  const prep = prepare();
+  if (!prep) return null;
+  const acts = net.forward(prep.pixels);
+  const raw = document.createElement('canvas');
+  raw.width = pad.width; raw.height = pad.height;
+  raw.getContext('2d').drawImage(pad, 0, 0);
+  const { C1, C2 } = net;
+  const sal = net.saliency(acts, acts.top);
 
   // "featured" channels = the ones that light up most for this drawing
   const chanSum = (arr, ch, n) => Array.from({ length: ch }, (_, i) => arr.slice(i * n, (i + 1) * n).reduce((s, v) => s + v, 0));
@@ -177,10 +186,10 @@ function buildRun() {
   if (!inkPts.length) inkPts = [...Array(784).keys()].filter((i) => acts.input[i] > 0.6).map((i) => [((i % 28) + 0.5) / 28, (Math.floor(i / 28) + 0.5) / 28]);
   if (!inkPts.length) inkPts = [[0.5, 0.5]];
 
-  return {
-    net, acts, prep, raw, c, f1, f2, peak, peak1, peakP1, patch, neg1, c2strength, c2contrib, lines1, inkPts,
-    k1max, p2max, d1max: maxAbs(acts.dense1), zmax: maxAbs(acts.logits),
-  };
+  return paint({
+    net, acts, prep, raw, sal, f1, f2, peak, peak1, peakP1, patch, neg1, c2strength, c2contrib, lines1, inkPts,
+    d1max: maxAbs(acts.dense1), zmax: maxAbs(acts.logits),
+  });
 }
 
 // ------------------------------------------------------------------ stage + player
@@ -246,7 +255,7 @@ function idle(ctx, time) {
     const x = 300 + i * 90, y = 230 + Math.sin(time * 2 + i) * 12;
     bot(ctx, x, y, 26, BOT_COLORS[i], time, { blink: i, look: Math.sin(time + i) });
   }
-  label(ctx, 'Draw a digit, then press Explain', W / 2, 330, { color: P.ink, size: 26, font: 'Baloo 2', weight: 800 });
+  label(ctx, 'Draw a digit, then press Explain', W / 2, 330, { color: P.ink, size: 26, weight: 500 });
   label(ctx, 'and we\'ll carry it through the network, one step at a time', W / 2, 368, { size: 17 });
 }
 
@@ -265,11 +274,20 @@ function frame(now) {
   backdrop(sctx, W, H, time);
   if (A) SCENES[scene].draw(sctx, Math.min(1, prog), time, A); else idle(sctx, time);
   [...timeline.children].forEach((b, j) => { b.firstChild.style.width = `${(j < scene ? 1 : j === scene ? Math.min(1, prog) : 0) * 100}%`; });
-  $('#play').textContent = playing ? '❚❚' : '▶';
+  const icon = playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z';
+  const pth = $('#play path'); if (pth.getAttribute('d') !== icon) pth.setAttribute('d', icon);
   $('#play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
   requestAnimationFrame(frame);
 }
 
+// theme: follow the OS, or the switch in the header; repaint canvas art when it changes
+function onTheme() { syncTheme(); redrawPad(); if (A) paint(A); renderReport(metrics, $('#report')); }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
+new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+$('#theme').addEventListener('click', () => {
+  const dark = getComputedStyle(document.documentElement).getPropertyValue('--is-dark').trim() === '1';
+  document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+});
 window.addEventListener('resize', sizePad);
 sizeStage(); sizePad(); syncText();
 await document.fonts.ready;

@@ -58,7 +58,7 @@ export function renderReport(m, root) {
       html += `<span class="cell ${diag ? 'diag' : ''}" style="--a:${a.toFixed(2)}" title="${esc(tip)}">${K <= 12 && (diag || v) ? v : ''}</span>`;
     });
   });
-  root.querySelector('#cm').innerHTML = html + '</div><p class="muted small">Rows: true digit. Columns: what the model said. Diagonal = correct; pink = mistakes (darker = more).</p>';
+  root.querySelector('#cm').innerHTML = html + '</div><p class="muted small">Rows: true digit. Columns: what the model said. Diagonal = correct; coral = mistakes (darker = more).</p>';
 
   // error analysis
   root.querySelector('#pairs').innerHTML = m.confused_pairs.map((p) => `
@@ -66,11 +66,14 @@ export function renderReport(m, root) {
       <div class="pair-h"><b>${esc(p.true)}</b> read as <b>${esc(p.pred)}</b> <span class="muted">· ${p.count}×</span></div>
       <div class="thumbs">${p.examples.map((e, i) => `<canvas width="28" height="28" data-p="${i}" title="model was ${pc(e.confidence)} sure it was ${esc(p.pred)}"></canvas>`).join('')}</div>
     </div>`).join('');
+  const cs = getComputedStyle(document.documentElement);
+  const rgb = (n) => { const h = parseInt(cs.getPropertyValue(n).trim().slice(1), 16); return [h >> 16, (h >> 8) & 255, h & 255]; };
+  const bg = rgb('--cell'), ink = rgb('--ink');
   root.querySelectorAll('#pairs .pair').forEach((el, k) => {
     el.querySelectorAll('canvas').forEach((cv, i) => {
       const g = cv.getContext('2d'), img = g.createImageData(28, 28);
       m.confused_pairs[k].examples[i].pixels.forEach((v, j) => {
-        img.data.set([16 + v * 228, 22 + v * 219, 74 + v * 181, 255], j * 4);
+        img.data.set([0, 1, 2].map((c) => bg[c] + (ink[c] - bg[c]) * v).concat(255), j * 4);
       });
       g.putImageData(img, 0, 0);
     });
