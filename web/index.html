@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inside the Digit Machine</title>
+  <meta name="description" content="Draw a digit and watch, step by step, how a small convolutional neural network reads it. Runs entirely in your browser.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%232ee6c5'/%3E%3Ccircle cx='11' cy='15' r='3' fill='white'/%3E%3Ccircle cx='21' cy='15' r='3' fill='white'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="hero">
+    <p class="kicker">An interactive explainer</p>
+    <h1>Inside the Digit Machine</h1>
+    <p class="lede">Draw a number. Then follow it, step by step, through a real neural network that reads it in a few milliseconds.
+      Every number you see is computed live in your browser.</p>
+  </header>
+
+  <main>
+    <section class="app">
+      <div class="card pad-card">
+        <h2>1 · Draw</h2>
+        <div class="pad-wrap">
+          <canvas id="pad" aria-label="Drawing pad: draw a digit with your mouse or finger"></canvas>
+          <p id="pad-hint" class="pad-hint">draw a digit here</p>
+        </div>
+        <p id="live" class="live" aria-live="polite">Draw a digit from 0 to 9</p>
+        <div class="row">
+          <button id="clear" class="btn ghost">Clear</button>
+          <button id="explain" class="btn primary">Explain ▶</button>
+        </div>
+        <p class="small muted">…or try a real handwritten digit the model has never seen:</p>
+        <div id="examples" class="chips"></div>
+      </div>
+
+      <div class="card stage-card">
+        <div class="stage-head">
+          <span id="step" class="step">Step 1 of 9</span>
+          <h2 id="scene-title">Your drawing</h2>
+        </div>
+        <div class="stage-wrap"><canvas id="stage" aria-label="Animated explanation of the current step"></canvas></div>
+        <p id="caption" class="caption" aria-live="polite"></p>
+        <div class="controls">
+          <button id="prev" class="btn round" aria-label="Previous step">⏮</button>
+          <button id="play" class="btn round primary" aria-label="Play">▶</button>
+          <button id="next" class="btn round" aria-label="Next step">⏭</button>
+          <div id="timeline" class="timeline"></div>
+          <button id="speed" class="btn ghost small-btn" title="Playback speed">1×</button>
+        </div>
+        <button id="math-toggle" class="math-toggle" aria-expanded="false" aria-controls="math-panel">Show the math</button>
+        <div id="math-panel" class="math" hidden><div id="math"></div></div>
+      </div>
+    </section>
+
+    <section class="arch">
+      <h2>The whole network on one line</h2>
+      <ol class="layers">
+        <li><b>Input</b><span>28 × 28 × 1</span></li>
+        <li class="c1"><b>Conv 3×3</b><span>8 filters · 80 params</span></li>
+        <li class="c1"><b>ReLU + Max pool</b><span>14 × 14 × 8</span></li>
+        <li class="c2"><b>Conv 3×3</b><span>16 filters · 1,168 params</span></li>
+        <li class="c2"><b>ReLU + Max pool</b><span>7 × 7 × 16</span></li>
+        <li class="c3"><b>Flatten → Dense</b><span>784 → 64 · 50,240 params</span></li>
+        <li class="c4"><b>Dense + Softmax</b><span>64 → 10 · 650 params</span></li>
+      </ol>
+      <p class="muted">52,138 learned numbers in total, small enough to run with plain JavaScript loops, so every intermediate value
+        can be shown on screen. Trained with PyTorch on MNIST (60,000 handwritten digits).</p>
+    </section>
+
+    <section id="report" class="report">
+      <h2>How good is the model?</h2>
+      <p class="muted">Measured on the 10,000 MNIST test images, which were never used for training or for picking the checkpoint.</p>
+      <div id="stats" class="stats"></div>
+      <div class="report-grid">
+        <div class="card"><h3>Learning curve</h3><div id="curve"></div>
+          <p class="small muted">Training accuracy sits below validation because training images are randomly rotated, shifted, scaled and
+            thickened (to cope with mouse drawings) and the loss uses label smoothing.</p></div>
+        <div class="card"><h3>Precision and recall per digit</h3><div id="perclass"></div></div>
+        <div class="card"><h3>Confusion matrix</h3><div id="cm"></div></div>
+        <div class="card"><h3>What it gets wrong</h3><p class="small muted">The most frequent mix-ups, with the test images that fooled it most confidently.</p><div id="pairs" class="pairs"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built by Alfandy as a data-science portfolio piece. Model trained in PyTorch, inference and the saliency backward pass
+      hand-written in JavaScript. Art style inspired by flat science-explainer animation; all illustrations are original.
+      Visual idea inspired by <a href="https://github.com/okdalto/conv_visualizer" target="_blank" rel="noopener">okdalto's conv_visualizer</a>.
+      Dataset: MNIST (LeCun, Cortes &amp; Burges).</p>
+  </footer>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
