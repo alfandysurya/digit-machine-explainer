@@ -83,7 +83,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .lead { font-size: 19px; max-width: 56ch; }
 .links { display: flex; flex-wrap: wrap; gap: 12px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.tag { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--bg); font-variant-numeric: tabular-nums; }
+.tag svg.ti { width: 13px; height: 13px; flex: none; fill: currentColor; color: var(--ink-2); }
+.tag svg.ti.line { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--bg); font-variant-numeric: tabular-nums; }
 
 /* buttons: the portfolio's pill buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: 500 15px/1 var(--font); text-decoration: none; cursor: pointer; transition: opacity .2s ease, background-color .2s ease; }
