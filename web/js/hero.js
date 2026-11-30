@@ -173,6 +173,15 @@ async function start(cv) {
   btn.addEventListener('click', () => set(!hdr.classList.contains('open')));
   document.querySelectorAll('#site-nav a').forEach((a) => a.addEventListener('click', () => set(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  // show the header once the intro has scrolled away (hysteresis so it doesn't flicker), as on the portfolio
+  const intro = document.querySelector('main .intro');
+  const onScroll = () => {
+    const r = intro ? intro.getBoundingClientRect() : { bottom: 0 }, on = hdr.classList.contains('show');
+    const show = on ? r.bottom < 160 : r.bottom < 100;
+    if (show !== on) hdr.classList.toggle('show', show);
+    if (!show) set(false);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); onScroll();
   matchMedia('(min-width: 721px)').addEventListener?.('change', (e) => { if (e.matches) set(false); });
 }
 

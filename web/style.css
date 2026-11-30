@@ -60,7 +60,7 @@ header nav a:hover { color: var(--ink); }
 header nav a.active { color: var(--accent); background: var(--accent-soft); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 11; background: var(--bg); }
 
-.theme-switch { flex: none; padding: 4px; margin: 0 4px 0 0; border: 0; background: none; cursor: pointer; color: var(--ink); border-radius: 999px; }
+.theme-switch { flex: none; padding: 4px; margin: -4px; border: 0; background: none; cursor: pointer; color: var(--ink); border-radius: 999px; }
 .theme-switch .track { position: relative; display: flex; align-items: center; justify-content: space-between; width: 58px; height: 30px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); transition: border-color .25s ease; }
 .theme-switch .ic { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; position: relative; z-index: 1; color: var(--muted); transition: color .25s ease; }
 .theme-switch .knob { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); box-shadow: 0 1px 3px rgba(0,0,0,.18); transition: transform .28s cubic-bezier(.3,.7,.2,1); }
@@ -247,3 +247,8 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
   header nav li.opt { display: list-item; }
   header nav a { display: block; padding: 12px 14px; font-size: 16px; }
 }
+
+/* the header floats in once the intro is scrolled past, exactly as on the portfolio */
+header.top { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 10px); margin: 0 auto; max-width: 1096px; transform: translateY(calc(-100% - 24px - env(safe-area-inset-top, 0px))); opacity: 0; visibility: hidden; transition: transform .5s cubic-bezier(.4,0,.2,1), opacity .4s ease, visibility 0s linear .5s; }
+header.top.show { transform: translateY(0); opacity: 1; visibility: visible; transition: transform .5s cubic-bezier(.2,.7,.2,1), opacity .3s ease, visibility 0s; }
+@media (prefers-reduced-motion: reduce) { header.top, header.top.show { transform: none; transition: opacity .2s ease, visibility 0s linear .2s; } header.top.show { transition: opacity .2s ease, visibility 0s; } }
