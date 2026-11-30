@@ -47,7 +47,7 @@ export function renderReport(m, root) {
   const cm = m.confusion;
   let offMax = 1;
   cm.forEach((r, i) => r.forEach((v, j) => { if (i !== j) offMax = Math.max(offMax, v); }));
-  let html = `<div class="cm" style="grid-template-columns: 26px repeat(${K}, 1fr)"><span></span>`;
+  let html = `<div class="cm" style="grid-template-columns: var(--cm-h, 26px) repeat(${K}, minmax(0, 1fr))"><span></span>`;
   html += m.labels.map((l) => `<span class="cm-h">${esc(l)}</span>`).join('');
   cm.forEach((row, i) => {
     html += `<span class="cm-h">${esc(m.labels[i])}</span>`;

@@ -226,4 +226,10 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
   .links .btn { flex: 1 1 auto; }
   .table-scroll { padding: 4px 14px; }
 }
+/* very narrow phones: keep the confusion matrix inside its panel */
+@media (max-width: 400px) {
+  .cm { --cm-h: 18px; gap: 1px; font-size: 9px; }
+  .cm-h { font-size: 10px; }
+  .cell.diag { font-size: 7.5px; letter-spacing: -.02em; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

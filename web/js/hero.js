@@ -4,8 +4,12 @@
 const cv = document.getElementById('hero-bg');
 // Only run when the stylesheet has placed the canvas behind the text; with a stale or
 // missing stylesheet it would otherwise render full size on top of the intro.
-if (cv && getComputedStyle(cv).position === 'absolute' && getComputedStyle(cv).display !== 'none') start(cv);
-else if (cv) cv.remove();
+// On narrow screens it is hidden, so wait until the window is wide enough (an iPad
+// turned to landscape, a resized window) instead of dropping it for good.
+const wide = matchMedia('(min-width: 1041px)');
+if (cv && getComputedStyle(cv).position !== 'absolute') cv.remove();
+else if (cv && wide.matches) start(cv);
+else if (cv) wide.addEventListener?.('change', function once() { if (wide.matches) { wide.removeEventListener('change', once); start(cv); } });
 
 async function start(cv) {
   const g = cv.getContext('2d');
