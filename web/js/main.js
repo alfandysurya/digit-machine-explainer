@@ -1,8 +1,8 @@
-import { TinyCNN } from './cnn.js?v=7';
-import { preprocess } from './preprocess.js?v=7';
-import { SCENES, W, H } from './scenes.js?v=7';
-import { P, BOT_COLORS, backdrop, bot, label, mapCanvas, maxAbs, syncTheme, tint } from './gfx.js?v=7';
-import { renderReport } from './report.js?v=7';
+import { TinyCNN } from './cnn.js?v=8';
+import { preprocess } from './preprocess.js?v=8';
+import { SCENES, W, H } from './scenes.js?v=8';
+import { P, BOT_COLORS, backdrop, bot, label, mapCanvas, maxAbs, syncTheme, tint } from './gfx.js?v=8';
+import { renderReport } from './report.js?v=8';
 
 const $ = (s) => document.querySelector(s);
 const [weights, metrics, samples] = await Promise.all(

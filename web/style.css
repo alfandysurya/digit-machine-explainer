@@ -153,6 +153,7 @@ section.block { padding-block: 72px; background-image: linear-gradient(90deg, tr
 .table-scroll { overflow-x: auto; border-radius: var(--radius); background: var(--surface); padding: 8px 24px; }
 table.arch { width: 100%; border-collapse: collapse; font-size: 15.5px; font-variant-numeric: tabular-nums; }
 .arch th { text-align: left; font-weight: 500; font-size: 13.5px; color: var(--muted); padding: 12px 12px 10px 0; border-bottom: 1px solid var(--line); }
+.arch td:nth-child(2), .arch th:nth-child(2) { white-space: nowrap; }
 .arch td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); }
 .arch .num { text-align: right; padding-right: 0; }
 .arch tfoot td { border-bottom: 0; color: var(--accent); font-weight: 600; }
@@ -222,7 +223,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
   .controls .more-btn { margin-left: 0; flex-basis: 100%; }
   .hl b { font-size: 26px; }
   .pairs { grid-template-columns: minmax(0, 1fr); }
-  .links .btn { flex: 1 1 auto; }
+  .links .btn { flex: 1 1 140px; justify-content: center; }
   .table-scroll { padding: 4px 14px; }
 }
 /* very narrow phones: keep the confusion matrix inside its panel */

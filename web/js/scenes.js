@@ -3,7 +3,7 @@
 import {
   P, BOT_COLORS, seg, lerp, clamp, easeInOut, easeOut, backOut, rand,
   tile, gridLines, label, pill, arrow, bot, rr, fmt, CMAPS,
-} from './gfx.js?v=7';
+} from './gfx.js?v=8';
 
 export const W = 960, H = 540;
 const pct = (p) => (p * 100).toFixed(p > 0.995 || p < 0.005 ? 1 : 1) + '%';
