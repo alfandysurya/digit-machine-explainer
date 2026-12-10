@@ -1,3 +1,5 @@
+<p align="center"><img src="web/icon.svg" alt="Inside the Digit Machine logo" width="96" height="96"></p>
+
 # Inside the Digit Machine
 
 **Draw a digit, then watch a real convolutional neural network read it, one animated step at a time.**
