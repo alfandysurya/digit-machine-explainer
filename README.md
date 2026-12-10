@@ -117,3 +117,6 @@ web/model/                weights.json, metrics.json, samples.json, model.onnx
   (no code reused).
 - All visuals are original
   and drawn in code.
+
+## License
+[MIT](LICENSE)
