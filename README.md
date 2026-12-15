@@ -1,8 +1,12 @@
 <p align="center"><img src="web/icon.svg" alt="Inside the Digit Machine logo" width="96" height="96"></p>
-
-# Inside the Digit Machine
-
-**Draw a digit, then watch a real convolutional neural network read it, one animated step at a time.**
+<h1 align="center">Inside the Digit Machine</h1>
+<p align="center"><strong>Draw a digit, then watch a real convolutional neural network read it, one animated step at a time.</strong></p>
+<p align="center">
+  <a href="https://github.com/alfandysurya/digit-machine-explainer/actions/workflows/pages.yml"><img alt="Deploy" src="https://github.com/alfandysurya/digit-machine-explainer/actions/workflows/pages.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.2%2B-ee4c2c">
+</p>
+<p align="center"><a href="https://alfandysurya.github.io/digit-machine-explainer/">Live demo</a> · <a href="#quick-start">Quick start</a> · <a href="#setup">Setup</a> · <a href="#results">Results</a></p>
 
 An end-to-end data-science portfolio project: data preparation, model training, evaluation and error analysis in
 PyTorch, then a hand-written JavaScript inference engine that exposes every intermediate number to a nine-scene animated
@@ -15,6 +19,66 @@ explainer in a quiet editorial layout that matches my portfolio (light and dark 
 ![The nine scenes, from drawing to answer](docs/scenes.png)
 
 Dark theme: [page](docs/page-dark.png) · [scenes](docs/scenes-dark.png)
+
+## Quick start
+
+The trained model is committed, so the site runs as it is. No install, no build step:
+
+```bash
+git clone https://github.com/alfandysurya/digit-machine-explainer.git
+cd digit-machine-explainer/web
+python3 -m http.server 8000      # open http://localhost:8000
+```
+
+Any static file server works. Opening `index.html` straight from disk does not, because the page loads its model with
+`fetch`.
+
+## Setup
+
+### Prerequisites
+
+| Tool | Version | Needed for |
+|---|---|---|
+| Python | 3.10 or newer | serving the site; training |
+| [Node.js](https://nodejs.org/) | 20 or newer | the JavaScript vs PyTorch parity test |
+| PyTorch, NumPy, ONNX | see [`training/requirements.txt`](training/requirements.txt) | training only |
+
+### Check the JavaScript engine
+
+```bash
+node tests/parity.mjs            # prints "parity OK" when JS and PyTorch agree
+```
+
+It needs no packages: it runs `web/js/cnn.js` on 20 test images and compares the scores with
+`training/parity_reference.json`. The deploy workflow runs it before every publish.
+
+### Train the model again (optional)
+
+About 1.5 minutes on a laptop CPU for 20 epochs. It overwrites the committed files in `web/model/` and
+`training/parity_reference.json`.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r training/requirements.txt
+
+mkdir -p training/data && cd training/data             # git-ignored
+for f in train-images-idx3-ubyte train-labels-idx1-ubyte t10k-images-idx3-ubyte t10k-labels-idx1-ubyte; do
+  curl -O https://ossci-datasets.s3.amazonaws.com/mnist/$f.gz; done
+cd .. && python train.py --epochs 20                   # options: --epochs (default 12), --seed, --dataset
+
+cd .. && node tests/parity.mjs                         # check the new model in the browser engine
+```
+
+**Letters too:** `python train.py --dataset emnist` trains on EMNIST Balanced (47 classes: digits, upper case and
+distinct lower case) after placing the `emnist-balanced-*` IDX files from NIST in `training/data/emnist/`. The web app
+reads the class labels from `weights.json`, so it adapts automatically. (Untested in this build: the dataset host was not
+reachable from the build environment, so the shipped model is MNIST digits.)
+
+### Deploy
+
+Every push to `main` runs the parity test and publishes `web/` to GitHub Pages
+([`.github/workflows/pages.yml`](.github/workflows/pages.yml)). In a fork, set Settings > Pages > Source to
+**GitHub Actions** once.
 
 ## What the visitor sees
 
@@ -73,30 +137,6 @@ low-confidence predictions to a human would leave essentially no errors in the a
   transposed convolutions.
 - **Deterministic animation.** Each scene is a pure function of (progress, time, model run), so play/pause/step/scrub
   need no animation state. Custom canvas renderer, no animation libraries.
-
-## Run it locally
-
-```bash
-# 1. train (about 1.5 minutes on a laptop CPU) — writes web/model/*.json and model.onnx
-pip install -r training/requirements.txt
-cd training && mkdir -p data && cd data
-for f in train-images-idx3-ubyte train-labels-idx1-ubyte t10k-images-idx3-ubyte t10k-labels-idx1-ubyte; do
-  curl -O https://ossci-datasets.s3.amazonaws.com/mnist/$f.gz; done
-cd .. && python train.py --epochs 20
-
-# 2. check JavaScript and PyTorch agree
-cd .. && node tests/parity.mjs
-
-# 3. serve the site
-cd web && python -m http.server 8000   # open http://localhost:8000
-```
-
-The trained model is committed, so step 1 is optional.
-
-**Letters too:** `python train.py --dataset emnist` trains on EMNIST Balanced (47 classes: digits, upper case and
-distinct lower case) after placing the `emnist-balanced-*` IDX files from NIST in `training/data/emnist/`. The web app
-reads the class labels from `weights.json`, so it adapts automatically. (Untested in this build: the dataset host was not
-reachable from the build environment, so the shipped model is MNIST digits.)
 
 ## Project layout
 
