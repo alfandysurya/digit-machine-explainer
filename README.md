@@ -9,13 +9,13 @@ An end-to-end data-science portfolio project: data preparation, model training, 
 PyTorch, then a hand-written JavaScript inference engine that exposes every intermediate number to a nine-scene animated
 explainer in a quiet editorial layout that matches my portfolio (light and dark themes). Everything runs in the browser; there is no server.
 
-**Live demo:** https://alfandysurya.github.io/digit-machine-explainer/
+**Live demo:** https://alfandysurya.github.io/digit-machine-explainer/ (try it in 10 seconds, no install)
 
-![Interactive CNN explainer page: a hand-drawn digit, the network layers and its prediction](docs/page.png)
+![Demo: a hand-drawn 3 goes through the nine animated scenes, from pixels and convolution filters to a 96% confident prediction](docs/demo.gif)
 
 ![The nine animated scenes of the neural network explainer: pixels, convolution filters, ReLU, max pooling, softmax and saliency map](docs/scenes.png)
 
-Dark theme: [page](docs/page-dark.png) · [scenes](docs/scenes-dark.png)
+Full page: [light](docs/page.png) · [dark](docs/page-dark.png) · Dark-theme [scenes](docs/scenes-dark.png)
 
 ## What the visitor sees
 
