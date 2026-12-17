@@ -1,6 +1,7 @@
-<p align="center"><img src="web/icon.svg" alt="Inside the Digit Machine logo" width="96" height="96"></p>
-<h1 align="center">Inside the Digit Machine</h1>
-<p align="center"><strong>Draw a digit, then watch a real convolutional neural network read it, one animated step at a time.</strong></p>
+<p align="center"><img src="web/icon.svg" alt="Inside the Digit Machine neural network explainer logo" width="96" height="96"></p>
+<h1 align="center">Inside the Digit Machine: an interactive CNN explainer</h1>
+<p align="center"><strong>Draw a digit, then watch a real convolutional neural network (CNN) trained on MNIST read it, one animated step at a
+time.</strong> A visual, interactive way to learn how deep learning image classifiers work.</p>
 <p align="center">
   <a href="https://github.com/alfandysurya/digit-machine-explainer/actions/workflows/pages.yml"><img alt="Deploy" src="https://github.com/alfandysurya/digit-machine-explainer/actions/workflows/pages.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
@@ -14,9 +15,9 @@ explainer in a quiet editorial layout that matches my portfolio (light and dark 
 
 **Live demo:** https://alfandysurya.github.io/digit-machine-explainer/
 
-![The explainer page](docs/page.png)
+![Interactive CNN explainer page: a hand-drawn digit, the network layers and its prediction](docs/page.png)
 
-![The nine scenes, from drawing to answer](docs/scenes.png)
+![The nine animated scenes of the neural network explainer: pixels, convolution filters, ReLU, max pooling, softmax and saliency map](docs/scenes.png)
 
 Dark theme: [page](docs/page-dark.png) · [scenes](docs/scenes-dark.png)
 
@@ -159,6 +160,15 @@ web/model/                weights.json, metrics.json, samples.json, model.onnx
   (no code reused).
 - All visuals are original
   and drawn in code.
+
+## More projects
+
+Other open-source projects by [@alfandysurya](https://github.com/alfandysurya):
+
+- [Nihongo Dojo](https://github.com/alfandysurya/nihongo-dojo): JLPT N5/N4 Japanese study app (kana, kanji, vocabulary) with spaced repetition ([live](https://alfandysurya.github.io/nihongo-dojo/)).
+- [clam](https://github.com/alfandysurya/clam): run two Claude Code accounts on one computer and move chats between them.
+- [finaci-trading-bot](https://github.com/alfandysurya/finaci-trading-bot): paper-first US stock screener and trading assistant in Python.
+- [Pockéd](https://github.com/alfandysurya/pocked): payday budgeting PWA for households, built with React and Supabase ([live](https://alfandysurya.github.io/pocked/)).
 
 ## License
 [MIT](LICENSE)
