@@ -253,3 +253,6 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 header.top { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 10px); margin: 0 auto; max-width: 1096px; transform: translateY(calc(-100% - 24px - env(safe-area-inset-top, 0px))); opacity: 0; visibility: hidden; transition: transform .5s cubic-bezier(.4,0,.2,1), opacity .4s ease, visibility 0s linear .5s; }
 header.top.show { transform: translateY(0); opacity: 1; visibility: visible; transition: transform .5s cubic-bezier(.2,.7,.2,1), opacity .3s ease, visibility 0s; }
 @media (prefers-reduced-motion: reduce) { header.top, header.top.show { transform: none; transition: opacity .2s ease, visibility 0s linear .2s; } header.top.show { transition: opacity .2s ease, visibility 0s; } }
+
+.keys-hint { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+@media (hover: none) { .keys-hint { display: none; } }
