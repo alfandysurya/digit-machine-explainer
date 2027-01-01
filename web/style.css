@@ -124,6 +124,7 @@ section.block { padding-block: 72px; background-image: linear-gradient(90deg, tr
 .ex-label { font-size: 13px; color: var(--muted); }
 .ex-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .ex-row button { height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 500 15px/1 var(--font); cursor: pointer; font-variant-numeric: tabular-nums; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+.ex-row .wide { grid-column: 1 / -1; }
 .ex-row button:hover { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
 
 .stage-col { min-width: 0; display: grid; gap: 12px; align-content: start; }

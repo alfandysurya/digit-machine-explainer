@@ -72,6 +72,20 @@ Object.keys(byLabel).forEach((l) => {
   b.addEventListener('click', () => { loadSample(byLabel[l][exCount++ % byLabel[l].length]); explain(); });
   ex.appendChild(b);
 });
+// "Random" button: three times out of four a digit that the network gets wrong, otherwise any of the samples
+const misread = metrics.confused_pairs.flatMap((p) => p.examples.map((e) => ({ label: p.true, pixels: e.pixels })));
+const randomBtn = document.createElement('button');
+randomBtn.type = 'button'; randomBtn.className = 'wide'; randomBtn.textContent = 'Random';
+randomBtn.title = 'Load a random digit from the test set, often one that the network gets wrong';
+let lastRandom;
+randomBtn.addEventListener('click', () => {
+  const pool = (Math.random() < 0.75 ? misread : samples).filter((s) => s !== lastRandom);
+  lastRandom = pool[Math.floor(Math.random() * pool.length)];
+  loadSample(lastRandom); explain();
+  const { probs, top } = net.forward(strokes[0].image.pixels), guess = net.labels[top];
+  $('#live').innerHTML = `This is a <b>${lastRandom.label}</b> from the test set. The network ${guess === lastRandom.label ? 'agrees' : `reads it as <b>${guess}</b>`}, ${(probs[top] * 100).toFixed(0)}% sure.`;
+});
+ex.appendChild(randomBtn);
 function loadSample(s) {
   const c = document.createElement('canvas'); c.width = c.height = 28;
   const g = c.getContext('2d'), img = g.createImageData(28, 28);

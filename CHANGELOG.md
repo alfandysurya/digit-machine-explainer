@@ -8,6 +8,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Keyboard shortcut hint near the playback controls (hidden on touch devices).
 
 ### Added
+- "Random" button that loads a random test-set digit, often one that the network gets wrong.
 - Animated demo GIF at the top of the README.
 
 ## [0.1.0] - 2026-12-10
